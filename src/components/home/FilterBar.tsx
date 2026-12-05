@@ -93,13 +93,21 @@ export function FilterBar() {
               step="50000"
               value={price}
               onChange={(e) => setPrice(Number(e.target.value))}
-              onMouseUp={handleFilter}
-              onTouchEnd={handleFilter}
               className="w-full h-2 bg-gray-200 accent-[#C9A961] rounded-lg cursor-pointer"
             />
           </div>
 
         </div>
+
+        {/* Buscar solo al pulsar el botón (antes se buscaba al soltar el dedo de la
+            barra de precio y en el móvil mandaba al catálogo al hacer scroll) */}
+        <button
+          type="button"
+          onClick={handleFilter}
+          className="mt-4 w-full h-11 bg-gradient-to-r from-[#C9A961] to-[#b89750] hover:from-[#b89750] hover:to-[#a78640] text-black font-extrabold text-xs uppercase tracking-widest rounded-lg shadow-sm transition-colors"
+        >
+          Buscar
+        </button>
       </div>
     </section>
   );
