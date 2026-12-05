@@ -637,6 +637,58 @@ export const mockProperties: Property[] = [
     featured: false,
     sold: false,
     whatsapp: '5352365254'
+  },
+  {
+    id: 'casa-17',
+    title: 'Casa Independiente Remodelada con Piscina y Energía Solar en Miramar',
+    slug: 'casa-independiente-remodelada-piscina-energia-solar-miramar',
+    operation: 'Venta',
+    zone: 'Miramar',
+    address: 'Miramar, La Habana',
+    price: 350000,
+    hidePrice: false,
+    currency: 'USD',
+    bedrooms: 3,
+    bathrooms: 3,
+    area: 0,
+    parking: 2,
+    propertyType: 'Casa',
+    description: 'Propiedad independiente de dos plantas en Miramar, con referencia en 5ta B y 90. De arquitectura capitalista y recién remodelada a gusto del buen vivir, es ideal tanto para hogar como para inversión en negocio de renta. Cuenta con piscina, garaje para 2 autos, 3 habitaciones (1 máster con walk-in closet) y 3 baños, 1 de servicio. Dispone de sala, comedor y cocina inteligente con desayunador, además de accesos laterales y patio pavimentado. En la segunda planta, una terraza con vista a la piscina. Totalmente equipada con sistema de energía solar y agua fría y caliente. Se entrega totalmente amueblada.',
+    features: [
+      'Piscina',
+      'Garaje para 2 Autos',
+      'Máster con Walk-In Closet',
+      'Cocina Inteligente con Desayunador',
+      'Terraza con Vista a la Piscina',
+      'Sistema de Energía Solar',
+      'Agua Fría y Caliente',
+      'Totalmente Amueblada',
+      'Recién Remodelada',
+      'Accesos Laterales y Patio Pavimentado'
+    ],
+    images: [
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1796490172/properties/casa-17/t6pw2zxghti8s3toxspv.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1796490157/properties/casa-17/tpkihagwuazpyridrfqy.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1796490139/properties/casa-17/vpeexcm5ewz5aknzovun.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1796490162/properties/casa-17/b5by1nej88ys0vqu25h9.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1796490174/properties/casa-17/ha83jbkkos727949segv.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1796490176/properties/casa-17/ugzcowpcd5m6xtt3ave3.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1796490164/properties/casa-17/ids7tmdtctuya2rublen.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1796490170/properties/casa-17/uejrst70z2qimpisuaxd.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1796490144/properties/casa-17/zb0ycs8iga7aub1jsifb.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1796490151/properties/casa-17/emu9mmjkckyyegpoxd8a.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1796490153/properties/casa-17/gwnmugff7uyhq8h7hw6y.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1796490166/properties/casa-17/gxnkbsyhmulwnuqioar1.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1796490178/properties/casa-17/oct9cvegzuue224cymus.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1796490146/properties/casa-17/jajakr7dw62in1blv4wa.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1796490149/properties/casa-17/qefbbcbakg4jtnap2ez8.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1796490155/properties/casa-17/h8h9lxkx4mr4tau2aynp.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1796490168/properties/casa-17/luabczgkr7iurq75xiuk.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1796490159/properties/casa-17/zh3b06yyozzvmhl21u4m.jpg'
+    ],
+    featured: false,
+    sold: false,
+    whatsapp: '5352365254'
   }
 ];
 
