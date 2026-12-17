@@ -689,6 +689,53 @@ export const mockProperties: Property[] = [
     featured: false,
     sold: false,
     whatsapp: '5352365254'
+  },
+  {
+    id: 'casa-18',
+    title: 'Casa Independiente con Jardín y Amplio Patio para Remodelar en Miramar',
+    slug: 'casa-independiente-jardin-patio-para-remodelar-miramar',
+    operation: 'Venta',
+    zone: 'Miramar',
+    address: 'Miramar, La Habana',
+    price: 165000,
+    hidePrice: false,
+    currency: 'USD',
+    bedrooms: 3,
+    bathrooms: 1,
+    area: 0,
+    parking: 1,
+    propertyType: 'Casa',
+    description: 'Propiedad totalmente independiente ubicada en Miramar, La Habana. Una casa sólida y versátil que ofrece el lienzo perfecto para remodelarla a su gusto y personalizar cada rincón según sus planes o proyecto de inversión. Cuenta con un amplio jardín al frente, ideal para disfrutar de la tranquilidad de la zona, garaje, amplio recibidor, sala, cocina, 3 habitaciones y 1 baño. El patio posterior, de gran extensión, combina un área pavimentada perimetrada con área de tierra, perfecto para terraza, área social, jardinería o ampliaciones futuras. Una propiedad con el espacio, la independencia y la ubicación estratégica que garantizan una revalorización constante.',
+    features: [
+      'Totalmente Independiente',
+      'Amplio Jardín al Frente',
+      'Garaje',
+      'Amplio Recibidor',
+      'Patio Posterior de Gran Extensión',
+      'Ideal para Remodelar',
+      'Espacio para Ampliaciones Futuras',
+      'Ubicación Estratégica'
+    ],
+    images: [
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1797522261/properties/casa-18/w3cpzsnlczqtwvqry7tr.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1797522228/properties/casa-18/nzjqu4e0mapx3nccbno3.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1797522264/properties/casa-18/q5xxcrpdf6o9xujryd6t.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1797522258/properties/casa-18/nqerz5xosnygpzoednpg.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1797522222/properties/casa-18/wsxq9b58ejhd1vxjnzon.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1797522230/properties/casa-18/allbwseduniapeqn8pkg.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1797522255/properties/casa-18/adrndh2qtff9wfhbaijy.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1797522219/properties/casa-18/tbehyktteyfgipzg15ok.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1797522216/properties/casa-18/ekvlcjqnyieufzad9xcx.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1797522239/properties/casa-18/hk29efzkitzmzza3ulnp.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1797522242/properties/casa-18/z53zlwyof10avfikivqg.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1797522233/properties/casa-18/uvfunhqrj2wxxnk5yphp.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1797522248/properties/casa-18/zcobwozkodk6oy6cr2t3.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1797522236/properties/casa-18/kw4li5exch9p67nno54f.jpg',
+      'https://res.cloudinary.com/fscqxubu/image/upload/v1797522225/properties/casa-18/csp0cvtbfm1m28wwvp17.jpg'
+    ],
+    featured: false,
+    sold: false,
+    whatsapp: '5352365254'
   }
 ];
 
