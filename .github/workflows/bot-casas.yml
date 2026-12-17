@@ -1,0 +1,99 @@
+name: Bot de casas
+run-name: ${{ inputs.modo }} casa
+
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        type: choice
+        options: [preparar, publicar]
+        required: true
+      trabajo:
+        description: ID del trabajo (lo genera el bot)
+        required: true
+
+permissions: {}
+
+env:
+  TRABAJO: ${{ inputs.trabajo }}
+
+jobs:
+  preparar:
+    if: inputs.modo == 'preparar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g @anthropic-ai/claude-code@2.1.348
+      - run: node bot/preparar.js
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          KV_REST_API_URL: ${{ secrets.KV_REST_API_URL }}
+          KV_REST_API_TOKEN: ${{ secrets.KV_REST_API_TOKEN }}
+      - if: failure() || cancelled()
+        run: node bot/avisar-fallo.js
+        env:
+          MODO: preparar
+          REGISTRO: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          KV_REST_API_URL: ${{ secrets.KV_REST_API_URL }}
+          KV_REST_API_TOKEN: ${{ secrets.KV_REST_API_TOKEN }}
+
+  publicar:
+    if: inputs.modo == 'publicar'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    concurrency:
+      group: publicar-casa # de una en una, para no repetir el número de casa
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - id: casa
+        run: node bot/publicar.js
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          KV_REST_API_URL: ${{ secrets.KV_REST_API_URL }}
+          KV_REST_API_TOKEN: ${{ secrets.KV_REST_API_TOKEN }}
+      - run: npm run build
+      - id: push
+        env:
+          CASA: ${{ steps.casa.outputs.id }}
+        run: |
+          # El commit sale a nombre del dueño del repo (autor del último commit)
+          git config user.name "$(git log -1 --format=%an)"
+          git config user.email "$(git log -1 --format=%ae)"
+          git add src/data/mockProperties.ts public/sitemap.xml
+          git commit --quiet -m "Agregar $CASA desde Telegram"
+          git push origin HEAD:main
+      - run: node bot/confirmar.js
+        env:
+          CASA: ${{ steps.casa.outputs.id }}
+          SLUG: ${{ steps.casa.outputs.slug }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          KV_REST_API_URL: ${{ secrets.KV_REST_API_URL }}
+          KV_REST_API_TOKEN: ${{ secrets.KV_REST_API_TOKEN }}
+      - if: failure() || cancelled()
+        run: node bot/avisar-fallo.js
+        env:
+          MODO: publicar
+          SUBIDO: ${{ steps.push.outcome == 'success' }}
+          REGISTRO: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          KV_REST_API_URL: ${{ secrets.KV_REST_API_URL }}
+          KV_REST_API_TOKEN: ${{ secrets.KV_REST_API_TOKEN }}

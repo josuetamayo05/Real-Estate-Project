@@ -8,7 +8,9 @@
     "prebuild": "node scripts/generate-sitemap.mjs",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:bot": "node --test bot/tests/*.test.js",
+    "bot:webhook": "node --env-file=.env.bot.local bot/configurar-webhook.js"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
