@@ -1,9 +1,11 @@
-import { useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Navbar } from '../components/layout/Navbar';
 import { Footer } from '../components/layout/Footer';
 import { PropertyCard } from '../components/property/PropertyCard';
 import { MOCK_PROPERTIES } from '../data/mockProperties';
+import { getPanelProperties } from '../services/propertyService';
+import type { Property } from '../types';
 import { ALL_HAVANA_ZONES } from '../data/zones';
 import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -17,15 +19,27 @@ export function Properties() {
   const [bedrooms, setBedrooms] = useState(searchParams.get('habitaciones') || '');
   const [maxPrice, setMaxPrice] = useState(Number(searchParams.get('precioMax')) || 3000000);
 
+  const [panelProperties, setPanelProperties] = useState<Property[]>([]);
+
+  useEffect(() => {
+    let isMounted = true;
+    getPanelProperties().then((data) => {
+      if (isMounted) setPanelProperties(data);
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   const filteredProperties = useMemo(() => {
-    return MOCK_PROPERTIES.filter((p) => {
+    return [...MOCK_PROPERTIES, ...panelProperties].filter((p) => {
       if (operation && p.operation.toLowerCase() !== operation.toLowerCase()) return false;
       if (zone && p.zone.toLowerCase() !== zone.toLowerCase()) return false;
       if (bedrooms && p.bedrooms < Number(bedrooms)) return false;
       if (p.price > maxPrice) return false;
       return true;
     });
-  }, [operation, zone, bedrooms, maxPrice]);
+  }, [panelProperties, operation, zone, bedrooms, maxPrice]);
 
   return (
     <div className="bg-[#F8F8F8] min-h-screen font-sans text-[#1A1A1A]">

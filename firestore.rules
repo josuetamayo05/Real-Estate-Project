@@ -1,0 +1,34 @@
+rules_version = '2';
+
+// Única protección real de la base de datos: el código del navegador se puede saltar, esto no.
+// Se publican en Firebase → Firestore Database → Reglas, con el UID del administrador.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function esAdmin() {
+      return request.auth != null && request.auth.uid == 'PEGA_AQUI_TU_UID';
+    }
+
+    function casaValida() {
+      let d = request.resource.data;
+      return d.id == request.resource.id
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 200
+        && d.slug is string && d.slug.matches('^[a-z0-9-]+$')
+        && d.operation in ['Venta', 'Renta']
+        && d.zone is string
+        && d.price is number && d.price >= 0
+        && d.description is string && d.description.size() <= 5000
+        && d.images is list && d.images.size() > 0 && d.images.size() <= 60;
+    }
+
+    match /properties/{id} {
+      allow read: if true;
+      allow create, update: if esAdmin() && casaValida();
+      allow delete: if esAdmin();
+    }
+
+    // Todo lo demás queda cerrado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

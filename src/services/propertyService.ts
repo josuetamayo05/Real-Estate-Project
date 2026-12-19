@@ -1,66 +1,43 @@
-import { 
-  collection, 
-  getDocs, 
-  query, 
-  where, 
-  doc, 
-  setDoc, 
-  orderBy 
-} from 'firebase/firestore';
+import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import type { Property } from '../types';
 import { MOCK_PROPERTIES } from '../data/mockProperties';
 
-const COLLECTION_NAME = 'properties';
+// El catálogo vive en mockProperties.ts. Firestore solo aporta las casas creadas
+// desde el panel y nunca puede cambiar ni ocultar las del archivo.
+const IDS = new Set(MOCK_PROPERTIES.map((p) => p.id));
+const SLUGS = new Set(MOCK_PROPERTIES.map((p) => p.slug));
+const ESPERA_MS = 5000;
 
-// Obtener todas las propiedades
+/** Casas creadas en el panel. Lanza un error si Firestore no responde. */
+export async function fetchPanelProperties(): Promise<Property[]> {
+  const snapshot = await getDocs(collection(db, 'properties'));
+  return snapshot.docs
+    .map((d) => ({ ...d.data(), id: d.id }) as Property)
+    .filter((p) => !IDS.has(p.id) && !SLUGS.has(p.slug));
+}
+
+/** Igual, para la web pública: si Firestore falla o tarda, sigue sin ellas. */
+export async function getPanelProperties(): Promise<Property[]> {
+  try {
+    return await Promise.race([
+      fetchPanelProperties(),
+      new Promise<never>((_, reject) => {
+        setTimeout(() => reject(new Error('Firestore no respondió a tiempo')), ESPERA_MS);
+      }),
+    ]);
+  } catch (error) {
+    console.warn('Mostrando solo el catálogo local:', error);
+    return [];
+  }
+}
+
 export async function getProperties(): Promise<Property[]> {
-  try {
-    const q = query(collection(db, COLLECTION_NAME), orderBy('price', 'desc'));
-    const snapshot = await getDocs(q);
-
-    if (snapshot.empty) {
-      return MOCK_PROPERTIES;
-    }
-
-    return snapshot.docs.map((d) => ({
-      id: d.id,
-      ...d.data(),
-    })) as Property[];
-  } catch (error) {
-    console.warn('Error conectando a Firestore, cargando datos locales mock:', error);
-    return MOCK_PROPERTIES;
-  }
+  return [...MOCK_PROPERTIES, ...(await getPanelProperties())].sort((a, b) => b.price - a.price);
 }
 
-// Obtener una propiedad por su slug
 export async function getPropertyBySlug(slug: string): Promise<Property | null> {
-  try {
-    const q = query(collection(db, COLLECTION_NAME), where('slug', '==', slug));
-    const snapshot = await getDocs(q);
-
-    if (!snapshot.empty) {
-      const docData = snapshot.docs[0];
-      return { id: docData.id, ...docData.data() } as Property;
-    }
-  } catch (error) {
-    console.warn('Error buscando slug en Firestore:', error);
-  }
-
-  // Fallback a MOCK
-  return MOCK_PROPERTIES.find((p) => p.slug === slug) || null;
-}
-
-// Sembrar datos iniciales en Firestore (Seed)
-export async function seedPropertiesToFirestore(): Promise<void> {
-  try {
-    for (const property of MOCK_PROPERTIES) {
-      const docRef = doc(db, COLLECTION_NAME, property.id);
-      await setDoc(docRef, property, { merge: true });
-    }
-    alert('¡Propiedades iniciales cargadas con éxito en Firestore!');
-  } catch (error) {
-    console.error('Error sembrando datos en Firestore:', error);
-    alert('Error guardando en Firestore. Revisa las reglas de seguridad de tu base de datos.');
-  }
+  const local = MOCK_PROPERTIES.find((p) => p.slug === slug);
+  if (local) return local;
+  return (await getPanelProperties()).find((p) => p.slug === slug) ?? null;
 }

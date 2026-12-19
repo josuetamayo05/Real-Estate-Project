@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { doc, setDoc } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
+import { ALL_HAVANA_ZONES } from '../../data/zones';
+import type { Operation, Property } from '../../types';
 import { ArrowLeft, Save } from 'lucide-react';
 
 export function AdminPropertyEdit() {
@@ -9,14 +11,15 @@ export function AdminPropertyEdit() {
   const [saving, setSaving] = useState(false);
 
   const [title, setTitle] = useState('');
-  const [operation, setOperation] = useState<'Venta' | 'Renta'>('Venta');
-  const [zone, setZone] = useState('Kohly');
-  const [price, setPrice] = useState(450000);
-  const [bedrooms, setBedrooms] = useState(4);
-  const [bathrooms, setBathrooms] = useState(3);
-  const [area] = useState(300);
-  const [parking] = useState(2);
+  const [operation, setOperation] = useState<Operation>('Venta');
+  const [zone, setZone] = useState('Miramar');
+  const [price, setPrice] = useState('');
+  const [bedrooms, setBedrooms] = useState('');
+  const [bathrooms, setBathrooms] = useState('');
+  const [area, setArea] = useState('');
+  const [parking, setParking] = useState('');
   const [description, setDescription] = useState('');
+  const [features, setFeatures] = useState('');
   const [imageUrl, setImageUrl] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -26,15 +29,22 @@ export function AdminPropertyEdit() {
     setSaving(true);
     try {
       const id = Date.now().toString();
-      const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+      const base = title
+        .normalize('NFD')
+        .replace(/\p{M}/gu, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)+/g, '');
+      const slug = `${base}-${id.slice(-5)}`; // el sufijo evita links repetidos
 
-      const newProperty = {
+      const newProperty: Property = {
         id,
-        title,
+        title: title.trim(),
         slug,
         operation,
         zone,
         price: Number(price),
+        hidePrice: !Number(price),
         currency: 'USD',
         bedrooms: Number(bedrooms),
         bathrooms: Number(bathrooms),
@@ -42,17 +52,18 @@ export function AdminPropertyEdit() {
         parking: Number(parking),
         propertyType: 'Casa',
         description,
-        features: ['Jardín', 'Garaje', 'Aire acondicionado'],
-        images: [imageUrl || 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80'],
-        featured: true,
-        whatsapp: '5350000000',
+        features: features.split('\n').map((f) => f.trim()).filter(Boolean),
+        images: [imageUrl.trim()],
+        featured: false,
+        sold: false,
+        whatsapp: '5352365254',
       };
 
       await setDoc(doc(db, 'properties', id), newProperty);
       alert('Propiedad creada correctamente!');
       navigate('/admin/dashboard');
-    } catch (err) {
-      alert('Error guardando en Firestore');
+    } catch {
+      alert('No se pudo guardar. Comprueba que tu cuenta es la del administrador.');
     } finally {
       setSaving(false);
     }
@@ -79,7 +90,7 @@ export function AdminPropertyEdit() {
 
             <div>
               <label className="block text-xs font-bold uppercase text-gray-700 mb-1">Operación</label>
-              <select value={operation} onChange={(e) => setOperation(e.target.value as any)} className="w-full h-10 px-3 bg-gray-50 border rounded text-xs">
+              <select value={operation} onChange={(e) => setOperation(e.target.value as Operation)} className="w-full h-10 px-3 bg-gray-50 border rounded text-xs">
                 <option value="Venta">Venta</option>
                 <option value="Renta">Renta</option>
               </select>
@@ -88,33 +99,46 @@ export function AdminPropertyEdit() {
             <div>
               <label className="block text-xs font-bold uppercase text-gray-700 mb-1">Zona</label>
               <select value={zone} onChange={(e) => setZone(e.target.value)} className="w-full h-10 px-3 bg-gray-50 border rounded text-xs">
-                <option value="Kohly">Kohly</option>
-                <option value="Siboney">Siboney</option>
-                <option value="Miramar">Miramar</option>
-                <option value="Vedado">Vedado</option>
-                <option value="Atabey">Atabey</option>
+                {ALL_HAVANA_ZONES.map((z) => (
+                  <option key={z} value={z}>{z}</option>
+                ))}
               </select>
             </div>
 
             <div>
               <label className="block text-xs font-bold uppercase text-gray-700 mb-1">Precio (USD)</label>
-              <input type="number" value={price} onChange={(e) => setPrice(Number(e.target.value))} className="w-full h-10 px-3 bg-gray-50 border rounded text-xs" />
+              <input type="number" min="0" placeholder="Vacío = Consultar Precio" value={price} onChange={(e) => setPrice(e.target.value)} className="w-full h-10 px-3 bg-gray-50 border rounded text-xs" />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase text-gray-700 mb-1">URL de la foto de portada</label>
-              <input type="text" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} className="w-full h-10 px-3 bg-gray-50 border rounded text-xs" placeholder="https://imagedelivery.net/... o Unsplash" />
+              <label className="block text-xs font-bold uppercase text-gray-700 mb-1">URL de la foto de portada *</label>
+              <input type="url" required pattern="https://.*" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} className="w-full h-10 px-3 bg-gray-50 border rounded text-xs" placeholder="https://res.cloudinary.com/..." />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase text-gray-700 mb-1">Habitaciones</label>
-              <input type="number" value={bedrooms} onChange={(e) => setBedrooms(Number(e.target.value))} className="w-full h-10 px-3 bg-gray-50 border rounded text-xs" />
+              <label className="block text-xs font-bold uppercase text-gray-700 mb-1">Habitaciones *</label>
+              <input type="number" min="0" required value={bedrooms} onChange={(e) => setBedrooms(e.target.value)} className="w-full h-10 px-3 bg-gray-50 border rounded text-xs" />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase text-gray-700 mb-1">Baños</label>
-              <input type="number" value={bathrooms} onChange={(e) => setBathrooms(Number(e.target.value))} className="w-full h-10 px-3 bg-gray-50 border rounded text-xs" />
+              <label className="block text-xs font-bold uppercase text-gray-700 mb-1">Baños *</label>
+              <input type="number" min="0" required value={bathrooms} onChange={(e) => setBathrooms(e.target.value)} className="w-full h-10 px-3 bg-gray-50 border rounded text-xs" />
             </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase text-gray-700 mb-1">Área (m²)</label>
+              <input type="number" min="0" value={area} onChange={(e) => setArea(e.target.value)} className="w-full h-10 px-3 bg-gray-50 border rounded text-xs" placeholder="Vacío = a consultar" />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase text-gray-700 mb-1">Garaje (autos)</label>
+              <input type="number" min="0" value={parking} onChange={(e) => setParking(e.target.value)} className="w-full h-10 px-3 bg-gray-50 border rounded text-xs" />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold uppercase text-gray-700 mb-1">Características (una por línea)</label>
+            <textarea rows={4} value={features} onChange={(e) => setFeatures(e.target.value)} className="w-full p-3 bg-gray-50 border rounded text-xs" />
           </div>
 
           <div>
@@ -127,7 +151,7 @@ export function AdminPropertyEdit() {
             disabled={saving}
             className="w-full h-11 bg-gradient-to-r from-[#D4AF37] to-[#C9A961] text-black font-extrabold text-xs uppercase tracking-wider rounded-lg flex items-center justify-center gap-2 shadow"
           >
-            <Save className="w-4 h-4" /> {saving ? 'Guardando...' : 'GUARDAR PROPIEDAD EN FIRESTORE'}
+            <Save className="w-4 h-4" /> {saving ? 'Guardando...' : 'GUARDAR PROPIEDAD'}
           </button>
         </form>
       </main>

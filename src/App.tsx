@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import ScrollToTop from './components/layout/ScrollToTop';
 import { Home } from './pages/Home';
@@ -6,11 +7,10 @@ import { PropertyDetail } from './pages/PropertyDetail';
 import { About } from './pages/About';
 import { Contact } from './pages/Contact';
 
-import { AdminLogin } from './pages/admin/AdminLogin';
-import { AdminDashboard } from './pages/admin/AdminDashboard';
-import { AdminPropertyEdit } from './pages/admin/AdminPropertyEdit';
-
 import { WhatsAppButton } from './components/common/WhatsAppButton';
+
+// Se descarga solo al entrar en /admin
+const AdminRoutes = lazy(() => import('./pages/admin/AdminRoutes'));
 
 export default function App() {
   return (
@@ -26,9 +26,7 @@ export default function App() {
         <Route path="/contacto" element={<Contact />} />
 
         {/* Panel Administrativo */}
-        <Route path="/admin" element={<AdminLogin />} />
-        <Route path="/admin/dashboard" element={<AdminDashboard />} />
-        <Route path="/admin/nueva" element={<AdminPropertyEdit />} />
+        <Route path="/admin/*" element={<Suspense fallback={null}><AdminRoutes /></Suspense>} />
       </Routes>
     </BrowserRouter>
   );
